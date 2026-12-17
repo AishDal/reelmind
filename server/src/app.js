@@ -1,0 +1,17 @@
+import express from "express";
+import cors from "cors";
+import movieRoutes from "./routes/movies.js";
+
+const app = express();
+app.use(cors({ origin: "http://localhost:5173" }));
+app.use(express.json());
+
+app.get("/api/health", (req, res) => res.json({ ok: true }));
+app.use("/api/movies", movieRoutes);
+
+app.use((err, req, res, next) => {
+  console.error(err.message);
+  res.status(err.response?.status || 500).json({ message: "Something went wrong" });
+});
+
+export default app;
