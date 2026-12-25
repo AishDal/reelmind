@@ -1,6 +1,7 @@
 import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import Home from "./pages/Home";
+import MovieDetail from "./pages/MovieDetail";
 
 export default function App() {
   return (
@@ -8,7 +9,7 @@ export default function App() {
       <Navbar />
       <Routes>
         <Route path="/" element={<Home />} />
-        <Route path="/movie/:id" element={<p className="p-10 pt-24">Detail page coming next</p>} />
+        <Route path="/movie/:id" element={<MovieDetail />} />
       </Routes>
     </>
   );
