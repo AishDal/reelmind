@@ -1,3 +1,4 @@
+import authRoutes from "./routes/auth.js";
 import express from "express";
 import cors from "cors";
 import movieRoutes from "./routes/movies.js";
@@ -8,6 +9,7 @@ app.use(express.json());
 
 app.get("/api/health", (req, res) => res.json({ ok: true }));
 app.use("/api/movies", movieRoutes);
+app.use("/api/auth", authRoutes);
 
 app.use((err, req, res, next) => {
   console.error(err.message);
