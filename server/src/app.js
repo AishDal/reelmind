@@ -1,3 +1,4 @@
+import historyRoutes from "./routes/history.js";
 import watchlistRoutes from "./routes/watchlist.js";
 import authRoutes from "./routes/auth.js";
 import express from "express";
@@ -12,6 +13,7 @@ app.get("/api/health", (req, res) => res.json({ ok: true }));
 app.use("/api/movies", movieRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/watchlist", watchlistRoutes);
+app.use("/api/history", historyRoutes);
 
 app.use((err, req, res, next) => {
   console.error(err.message);

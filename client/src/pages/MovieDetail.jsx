@@ -1,3 +1,5 @@
+import { useAuth } from "../context/AuthContext";
+import { recordHistory } from "../api/history";
 import WatchlistButton from "../components/WatchlistButton";
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
@@ -15,6 +17,16 @@ export default function MovieDetail() {
       .then(setMovie)
       .catch(() => setError("Could not load this movie."));
   }, [id]);
+  const { user } = useAuth();
+
+useEffect(() => {
+  if (!user || !movie) return;
+  recordHistory({
+    tmdbId: movie.id,
+    title: movie.title,
+    posterPath: movie.poster_path,
+  }).catch(() => {});
+}, [user, movie]);
 
   if (error) return <p className="p-10 pt-24 text-red-400">{error}</p>;
   if (!movie) return <p className="p-10 pt-24 text-gray-400">Loading...</p>;
