@@ -1,3 +1,4 @@
+import watchlistRoutes from "./routes/watchlist.js";
 import authRoutes from "./routes/auth.js";
 import express from "express";
 import cors from "cors";
@@ -10,6 +11,7 @@ app.use(express.json());
 app.get("/api/health", (req, res) => res.json({ ok: true }));
 app.use("/api/movies", movieRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api/watchlist", watchlistRoutes);
 
 app.use((err, req, res, next) => {
   console.error(err.message);

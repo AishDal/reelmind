@@ -1,3 +1,4 @@
+import WatchlistButton from "../components/WatchlistButton";
 import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { getMovie } from "../api/movies";
@@ -66,6 +67,10 @@ export default function MovieDetail() {
             </div>
 
             <p className="mt-5 leading-relaxed text-gray-200">{movie.overview}</p>
+
+            <div className="mt-6">
+              <WatchlistButton movie={movie} />
+            </div>
           </div>
         </div>
 
