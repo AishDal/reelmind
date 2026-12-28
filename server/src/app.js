@@ -1,3 +1,4 @@
+import aiRoutes from "./routes/ai.js";
 import historyRoutes from "./routes/history.js";
 import watchlistRoutes from "./routes/watchlist.js";
 import authRoutes from "./routes/auth.js";
@@ -14,6 +15,7 @@ app.use("/api/movies", movieRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/watchlist", watchlistRoutes);
 app.use("/api/history", historyRoutes);
+app.use("/api/ai", aiRoutes);
 
 app.use((err, req, res, next) => {
   console.error(err.message);

@@ -1,0 +1,53 @@
+import { suggestMovies } from "../services/groq.js";
+import { tmdbGet } from "../services/tmdb.js";
+
+// Look up one title on TMDB. Retry once if the connection drops. Never throw.
+async function findOnTmdb(title, year) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      let data = await tmdbGet("/search/movie", { query: title, year });
+      if (!data.results?.length) {
+        data = await tmdbGet("/search/movie", { query: title }); // retry without year
+      }
+      return data.results?.[0] || null;
+    } catch (err) {
+      if (attempt === 1) return null; // give up on this one title only
+    }
+  }
+  return null;
+}
+
+export async function recommend(req, res) {
+  try {
+    const prompt = (req.body.prompt || "").trim();
+    if (!prompt) {
+      return res.status(400).json({ message: "Please type what you want to watch" });
+    }
+    if (prompt.length > 300) {
+      return res.status(400).json({ message: "Request is too long (max 300 characters)" });
+    }
+
+    // 1. Ask the AI for titles
+    const suggestions = await suggestMovies(prompt);
+
+    // 2. Check each title on TMDB, so only real movies get through
+        const found = await Promise.all(
+      suggestions.map(({ title, year }) => (title ? findOnTmdb(title, year) : null))
+    );
+
+    // 3. Remove misses and duplicates
+    const seen = new Set();
+    const movies = found.filter((m) => {
+      if (!m || seen.has(m.id)) return false;
+      seen.add(m.id);
+      return true;
+    });
+
+    res.json(movies);
+  } catch (err) {
+    console.error("AI recommend failed:", err.message);
+console.error("URL:", err.config?.url);
+console.error("Reply:", JSON.stringify(err.response?.data));
+    res.status(502).json({ message: "The AI could not answer right now. Try again." });
+  }
+}
