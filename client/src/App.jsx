@@ -1,3 +1,4 @@
+import Footer from "./components/Footer";
 import { Routes, Route } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="/my-list" element={<ProtectedRoute><MyList /></ProtectedRoute>} />
         <Route path="/recommend" element={<ProtectedRoute><Recommend /></ProtectedRoute>} />
       </Routes>
+      <Footer />
     </>
   );
 }
