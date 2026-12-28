@@ -33,7 +33,7 @@ export default function Navbar() {
     <line x1="21" y1="21" x2="16.65" y2="16.65" />
   </svg>
 </Link>
-        <Link to="/" className="hover:text-zinc-300">AI Picks</Link>
+        <Link to="/recommend" className="hover:text-zinc-300">AI Picks</Link>
         <Link to="/my-list" className="hover:text-zinc-300">My List</Link>
 
         {user ? (
