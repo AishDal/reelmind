@@ -1,3 +1,4 @@
+import WhyYouMayLike from "../components/WhyYouMayLike";
 import { useAuth } from "../context/AuthContext";
 import { recordHistory } from "../api/history";
 import WatchlistButton from "../components/WatchlistButton";
@@ -7,6 +8,7 @@ import { getMovie } from "../api/movies";
 
 export default function MovieDetail() {
   const { id } = useParams();
+  const { user } = useAuth();
   const [movie, setMovie] = useState(null);
   const [error, setError] = useState("");
 
@@ -17,16 +19,16 @@ export default function MovieDetail() {
       .then(setMovie)
       .catch(() => setError("Could not load this movie."));
   }, [id]);
-  const { user } = useAuth();
 
-useEffect(() => {
-  if (!user || !movie) return;
-  recordHistory({
-    tmdbId: movie.id,
-    title: movie.title,
-    posterPath: movie.poster_path,
-  }).catch(() => {});
-}, [user, movie]);
+  // Save this movie in the user's viewing history
+  useEffect(() => {
+    if (!user || !movie) return;
+    recordHistory({
+      tmdbId: movie.id,
+      title: movie.title,
+      posterPath: movie.poster_path,
+    }).catch(() => {});
+  }, [user, movie]);
 
   if (error) return <p className="p-10 pt-24 text-red-400">{error}</p>;
   if (!movie) return <p className="p-10 pt-24 text-gray-400">Loading...</p>;
@@ -83,6 +85,8 @@ useEffect(() => {
             <div className="mt-6">
               <WatchlistButton movie={movie} />
             </div>
+
+            <WhyYouMayLike movieId={movie.id} />
           </div>
         </div>
 

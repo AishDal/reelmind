@@ -1,4 +1,5 @@
-import { suggestMovies } from "../services/groq.js";
+import { suggestMovies, explainMovie } from "../services/groq.js";
+import WatchlistItem from "../models/WatchlistItem.js";
 import { tmdbGet } from "../services/tmdb.js";
 
 // Look up one title on TMDB. Retry once if the connection drops. Never throw.
@@ -48,6 +49,33 @@ export async function recommend(req, res) {
     console.error("AI recommend failed:", err.message);
 console.error("URL:", err.config?.url);
 console.error("Reply:", JSON.stringify(err.response?.data));
+    res.status(502).json({ message: "The AI could not answer right now. Try again." });
+  }
+}
+export async function explain(req, res) {
+  try {
+    const movieId = Number(req.body.movieId);
+    if (!Number.isInteger(movieId) || movieId <= 0) {
+      return res.status(400).json({ message: "A valid movieId is required" });
+    }
+
+    // Get the movie details and the user's last 5 saved movies at the same time
+    const [movie, recent] = await Promise.all([
+      tmdbGet(`/movie/${movieId}`),
+      WatchlistItem.find({ userId: req.userId }).sort({ addedAt: -1 }).limit(5),
+    ]);
+
+    const reason = await explainMovie({
+      likedTitles: recent.map((i) => i.title),
+      title: movie.title,
+      overview: movie.overview || "No description available.",
+    });
+
+    res.json({ reason });
+  } catch (err) {
+    console.error("AI explain failed:", err.message);
+    console.error("URL:", err.config?.url);
+    console.error("Reply:", JSON.stringify(err.response?.data));
     res.status(502).json({ message: "The AI could not answer right now. Try again." });
   }
 }

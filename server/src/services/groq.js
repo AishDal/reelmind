@@ -38,3 +38,35 @@ export async function suggestMovies(prompt) {
   }
   return [];
 }
+// Writes a short, spoiler-free reason why this viewer may like a movie
+export async function explainMovie({ likedTitles, title, overview }) {
+  const taste = likedTitles.length
+    ? `The viewer recently saved: ${likedTitles.join(", ")}.`
+    : "The viewer has not saved any movies yet.";
+
+  const { data } = await axios.post(
+    "https://api.groq.com/openai/v1/chat/completions",
+    {
+      model: MODEL,
+      temperature: 0.6,
+      messages: [
+        {
+          role: "system",
+          content:
+            "You write short, spoiler-free movie pitches. Reply with exactly two sentences. " +
+            "Never reveal plot twists or endings.",
+        },
+        {
+          role: "user",
+          content: `${taste}\nMovie: ${title}\nOverview: ${overview}\nExplain why this viewer may like this movie.`,
+        },
+      ],
+    },
+    {
+      headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}` },
+      timeout: 20000,
+    }
+  );
+
+  return data.choices[0].message.content.trim();
+}

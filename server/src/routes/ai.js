@@ -1,7 +1,7 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
 import requireAuth from "../middleware/auth.js";
-import { recommend } from "../controllers/aiController.js";
+import { recommend, explain } from "../controllers/aiController.js";
 
 const router = Router();
 
@@ -15,5 +15,7 @@ const aiLimiter = rateLimit({
 router.use(requireAuth, aiLimiter);
 
 router.post("/recommend", recommend);
+
+router.post("/explain", explain);
 
 export default router;
