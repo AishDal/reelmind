@@ -7,7 +7,9 @@ import cors from "cors";
 import movieRoutes from "./routes/movies.js";
 
 const app = express();
-app.use(cors({ origin: "http://localhost:5173" }));
+app.set("trust proxy", 1);
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5173").split(",");
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json());
 
 app.get("/api/health", (req, res) => res.json({ ok: true }));
