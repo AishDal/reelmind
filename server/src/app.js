@@ -1,3 +1,4 @@
+import profileRoutes from "./routes/profile.js";
 import aiRoutes from "./routes/ai.js";
 import historyRoutes from "./routes/history.js";
 import watchlistRoutes from "./routes/watchlist.js";
@@ -18,7 +19,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/watchlist", watchlistRoutes);
 app.use("/api/history", historyRoutes);
 app.use("/api/ai", aiRoutes);
-
+app.use("/api/profile", profileRoutes);
 app.use((err, req, res, next) => {
   console.error(err.message);
   res.status(err.response?.status || 500).json({ message: "Something went wrong" });

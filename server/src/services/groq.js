@@ -70,3 +70,31 @@ export async function explainMovie({ likedTitles, title, overview }) {
 
   return data.choices[0].message.content.trim();
 }
+// Turns taste stats into a short persona name and summary
+export async function describeTaste(stats) {
+  const { data } = await axios.post(
+    "https://api.groq.com/openai/v1/chat/completions",
+    {
+      model: MODEL,
+      temperature: 0.8,
+      response_format: { type: "json_object" },
+      messages: [
+        {
+          role: "system",
+          content:
+            'You describe a viewer\'s movie taste. Reply with JSON only, in exactly this shape: ' +
+            '{"persona":"The Something Explorer","summary":"two or three friendly sentences"}. ' +
+            "The persona is 2 to 4 words and starts with 'The'. Do not invent movies.",
+        },
+        { role: "user", content: `Viewer stats: ${JSON.stringify(stats)}` },
+      ],
+    },
+    {
+      headers: { Authorization: `Bearer ${process.env.GROQ_API_KEY}` },
+      timeout: 20000,
+    }
+  );
+
+  const parsed = JSON.parse(data.choices[0].message.content);
+  return { persona: String(parsed.persona), summary: String(parsed.summary) };
+}

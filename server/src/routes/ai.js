@@ -1,11 +1,10 @@
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import requireAuth from "../middleware/auth.js";
-import { recommend, explain } from "../controllers/aiController.js";
+import { recommend, explain, taste } from "../controllers/aiController.js";
 
 const router = Router();
 
-// At most 10 AI requests per minute, so nobody can drain your Groq quota
 const aiLimiter = rateLimit({
   windowMs: 60 * 1000,
   limit: 10,
@@ -15,7 +14,7 @@ const aiLimiter = rateLimit({
 router.use(requireAuth, aiLimiter);
 
 router.post("/recommend", recommend);
-
 router.post("/explain", explain);
+router.post("/taste", taste);
 
 export default router;

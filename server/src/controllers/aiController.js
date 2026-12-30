@@ -1,4 +1,4 @@
-import { suggestMovies, explainMovie } from "../services/groq.js";
+import { suggestMovies, explainMovie, describeTaste } from "../services/groq.js";
 import WatchlistItem from "../models/WatchlistItem.js";
 import { tmdbGet } from "../services/tmdb.js";
 
@@ -75,6 +75,30 @@ export async function explain(req, res) {
   } catch (err) {
     console.error("AI explain failed:", err.message);
     console.error("URL:", err.config?.url);
+    console.error("Reply:", JSON.stringify(err.response?.data));
+    res.status(502).json({ message: "The AI could not answer right now. Try again." });
+  }
+}
+
+export async function taste(req, res) {
+  try {
+    const { topGenres, decades, avgRuntime, avgRating, titles } = req.body;
+    if (!Array.isArray(topGenres) || topGenres.length === 0) {
+      return res.status(400).json({ message: "Not enough data to describe your taste yet" });
+    }
+
+    // Keep only the fields we expect, and keep them small
+    const stats = {
+      topGenres: topGenres.slice(0, 5),
+      decades: Array.isArray(decades) ? decades.slice(0, 10) : [],
+      avgRuntime,
+      avgRating,
+      titles: Array.isArray(titles) ? titles.slice(0, 15).map(String) : [],
+    };
+
+    res.json(await describeTaste(stats));
+  } catch (err) {
+    console.error("AI taste failed:", err.message);
     console.error("Reply:", JSON.stringify(err.response?.data));
     res.status(502).json({ message: "The AI could not answer right now. Try again." });
   }
